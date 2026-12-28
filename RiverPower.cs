@@ -12,7 +12,7 @@ using UnityEngine;
 
 namespace GrainToLoaf
 {
-    [BepInPlugin("johnman.grain_to_loaf.river", "River Power", "0.6.0")]
+    [BepInPlugin("johnman.grain_to_loaf.river", "River Power", "0.6.1")]
     public sealed class RiverPower : BaseUnityPlugin
     {
         const string Stones = "gmb_millstones";
@@ -21,13 +21,24 @@ namespace GrainToLoaf
 
         void Awake()
         {
-            if (Application.version != "1.3.01")
+            Logger.LogInfo($"Going Medieval {Application.version}");
+            var patches = new Harmony("johnman.grain_to_loaf.river");
+            try
             {
-                Logger.LogWarning("Unsupported game build. River Power is disabled.");
+                // Resolve private placement fields before installing any callbacks.
+                Selected = PlacementField<BaseBuildingBlueprint>("baseBuildingBlueprint");
+                Origin = PlacementField<Vec3Int>("raycastGridCurrent");
+                Angle = PlacementField<int>("previewAngle");
+                UI = PlacementField<UIController>("uicontroller");
+                patches.PatchAll(typeof(RiverPower));
+            }
+            catch (System.Exception error)
+            {
+                Logger.LogError($"River Power failed to initialise on Going Medieval {Application.version}. " +
+                                $"Removing River Power patches.\n{error}");
+                patches.UnpatchSelf();
                 return;
             }
-            var patches = new Harmony("johnman.grain_to_loaf.river");
-            patches.PatchAll(typeof(RiverPower));
             foreach (var method in patches.GetPatchedMethods())
                 Logger.LogInfo($"Checking {method.DeclaringType.Name}.{method.Name}");
             Logger.LogInfo("River Power active");
@@ -229,14 +240,14 @@ namespace GrainToLoaf
 
         // Keep the water check separate from the game's cost tooltip. A valid
         // channel can still fail ordinary terrain and collision checks.
-        static readonly AccessTools.FieldRef<BuildingPlacementManager, BaseBuildingBlueprint> Selected =
-            AccessTools.FieldRefAccess<BuildingPlacementManager, BaseBuildingBlueprint>("baseBuildingBlueprint");
-        static readonly AccessTools.FieldRef<BuildingPlacementManager, Vec3Int> Origin =
-            AccessTools.FieldRefAccess<BuildingPlacementManager, Vec3Int>("raycastGridCurrent");
-        static readonly AccessTools.FieldRef<BuildingPlacementManager, int> Angle =
-            AccessTools.FieldRefAccess<BuildingPlacementManager, int>("previewAngle");
-        static readonly AccessTools.FieldRef<BuildingPlacementManager, UIController> UI =
-            AccessTools.FieldRefAccess<BuildingPlacementManager, UIController>("uicontroller");
+        static AccessTools.FieldRef<BuildingPlacementManager, T> PlacementField<T>(string name) =>
+            AccessTools.FieldRefAccess<BuildingPlacementManager, T>(name)
+            ?? throw new System.MissingFieldException(nameof(BuildingPlacementManager), name);
+
+        static AccessTools.FieldRef<BuildingPlacementManager, BaseBuildingBlueprint> Selected;
+        static AccessTools.FieldRef<BuildingPlacementManager, Vec3Int> Origin;
+        static AccessTools.FieldRef<BuildingPlacementManager, int> Angle;
+        static AccessTools.FieldRef<BuildingPlacementManager, UIController> UI;
         const string Hint = "gmb_river_power";
         static string previous;
         static string selection;

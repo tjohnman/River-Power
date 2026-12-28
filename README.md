@@ -2,7 +2,7 @@
 
 River Power brings the mills in **Grain to Loaf** to life. The machinery turns while grinding and stops when it loses power. The production queue tells you why. Exposed sails can speed up grinding by up to 25%.
 
-**Beta 1** requires Grain to Loaf 0.6.0 and Going Medieval 1.3.01. The Workshop release is in preparation. If you're testing a local copy, you can [build the plugin](#inspect-or-build) now.
+**River Power 0.6.1** targets Grain to Loaf 0.6.1. It tries to load on any Going Medieval version. The reference build is 1.3.01. Other versions are unverified.
 
 ## Installation
 
@@ -27,7 +27,7 @@ After step 4, check for `BepInEx/plugins/RiverPower.dll`. Keep one copy. After l
 
 Research Oil Press. Mount a drive opposite the centre of the Millstones on the other side of the same wall. Queue **Grind barley**. Look for **Wind** or **Waterwheel** during grinding. The wheel needs five deep, connected river tiles one level below the axle. Sails need two clear storeys below the hub and a clear 12-tile sweep.
 
-**Updates and removal** — Close the game. Replace the DLL when you update the plugin manually. Steam updates the Workshop download only. Delete the installed DLL to return to unpowered milling. Keep Grain to Loaf enabled for settlements using it. River Power disables itself on other game versions.
+**Updates and removal** — Close the game. If you have 0.6.0, replace the installed DLL once to remove the version restriction. Steam updates the Workshop download only. Repeat the copy when the plugin changes. Delete the installed DLL to return to unpowered milling. Keep Grain to Loaf enabled for settlements using it.
 
 ## Inspect or build
 
@@ -53,4 +53,4 @@ The output is `bin/Release/netstandard2.1/RiverPower.dll`. For step 4, copy your
 
 ## Reporting issues
 
-Please include the game and plugin versions, relevant log lines and a screenshot of the mill layout in bug reports.
+Game updates can change the methods and fields River Power uses. If setup fails, check `BepInEx/LogOutput.log` for “River Power failed to initialise”. Please include the game and plugin versions, relevant log lines and a screenshot of the mill layout in bug reports.
